@@ -1,0 +1,55 @@
+# CMake / Visual Studio
+/build/
+/out/
+CMakeUserPresets.json
+CMakeFiles/
+cmake_install.cmake
+CMakeCache.txt
+*.cmake
+.vs/
+*.vcxproj.user
+*.suo
+*.opensdf
+*.sdf
+x64/
+Win32/
+[Dd]ebug/
+[Rr]elease/
+*.dir/
+
+# Compile outputs
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.aps
+*.recipe
+*.tlog
+*.lastbuildstate
+*.idb
+*.opendb
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+.env
+.env.*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+
+# Archives / local drops
+*.zip
+*.7z

@@ -1,0 +1,44 @@
+---
+description: NppTikToken Notepad++ plugin — layout, tiktoken bridge, and Scintilla highlighting
+alwaysApply: true
+---
+
+# NppTikToken
+
+**Author:** Nandha Kumar Arulanandam — https://github.com/nandhakumar-arulanandam
+
+Notepad++ plugin that shows **tiktoken**-based token counts in the status bar and optional **per-token pastel highlights** (UTF-8 only), similar in spirit to [OpenAI’s tokenizer demo](https://platform.openai.com/tokenizer). Tokenization matches [openai/tiktoken](https://github.com/openai/tiktoken).
+
+## Repository layout
+
+| Path | Role |
+|------|------|
+| `src/dllmain.cpp` | `DllMain`, `g_hModule` |
+| `src/pluginMain.cpp` | Exports, N++ notifications, debounced timer, subprocess to Python, status bar (`STATUSBAR_DOC_TYPE`), settings dialog, Scintilla indicators **26–31** for highlights |
+| `python/tiktoken_count.py` | Reads stdin as UTF-8 bytes; `--model`; optional `--spans` (count line + comma-separated byte `[start,end)` pairs per token) |
+| `include/` | Vendored `PluginInterface.h`, `Notepad_plus_msgs.h`, `Scintilla.h`, `Sci_Position.h` from Notepad++ / Scintilla upstream |
+| `NppTikToken.rc`, `resource.h` | Settings UI |
+| `CMakeLists.txt` | `NppTikToken` DLL: C++17, links **Shlwapi**, **Comdlg32**, **Comctl32** |
+
+## Settings / INI
+
+- Config: `%AppData%\Notepad++\plugins\Config\NppTikToken.ini` when `NPPM_GETPLUGINSCONFIGDIR` succeeds; else next to the DLL.
+- Keys: `PythonPath`, `Model`, `HighlightTokens` (0/1).
+
+## Behavioral notes
+
+- **Counting**: whole document if no selection; otherwise selection only. Large UTF-8 payloads are capped (~48 MB) in the plugin.
+- **Highlights**: require UTF-8 code page (`SC_CP_UTF8`). Clear indicators on disable, error, non-UTF-8, oversize, and shutdown (both Scintilla handles).
+- **Do not** renumber Scintilla indicators **26–31** without checking conflicts with other plugins or future N++ usage.
+
+## Build
+
+CMake + Visual Studio 2022; **`-A x64`** (or **Win32**) must match the Notepad++ build. Output: `build/Release/NppTikToken.dll` (path may vary).
+
+## Install
+
+Copy folder `NppTikToken` under `plugins\`: `NppTikToken.dll` + `python\tiktoken_count.py`. Python needs `pip install -r requirements.txt` (tiktoken) for the interpreter chosen in settings.
+
+## License
+
+Copyright 2026 Nandha Kumar Arulanandam (https://github.com/nandhakumar-arulanandam). Original code and docs in this repository: **Apache-2.0** (`LICENSE`, `NOTICE`). Vendored `include/` headers follow upstream Notepad++/Scintilla terms.
